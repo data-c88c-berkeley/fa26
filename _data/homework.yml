@@ -36,5 +36,6 @@ homework:
   title: Iterators (due Mon 11/30)
 - skip: true
 - skip: true
-- title: SQL (due Fri 12/4)
+- slug: hw09
+  title: SQL (due Mon 12/7)
 - title: Finale (due Sun 12/13)

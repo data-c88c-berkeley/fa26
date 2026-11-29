@@ -1,0 +1,286 @@
+---
+title: "Homework 9: SQL"
+layout: assignment
+nav_exclude: true
+excerpt_separator: ""
+due: "Monday 12/07"
+---
+
+{% raw %}
+<header class="assignment-header"><h1>Homework 9: SQL</h1><ul class="assignment-facts"><li><strong>Due:</strong> Monday 12/07 @ 11:59pm</li><li><strong>Points:</strong> 1</li><li><strong>Download:</strong> <a href="hw09.zip">hw09.zip</a></li></ul></header>
+<p>There are no Preceptor interviews for this homework.</p>
+<h1 id="setup">Setup</h1>
+<p>Download <code>hw09.zip</code> from the link at the top of this page, unzip it, and open
+the <code>hw09</code> folder in VS Code. The folder contains:</p>
+<ul>
+<li><a href="hw09.sql.html"><code>hw09.sql</code></a>: The file you'll edit. Each question asks you to complete one
+<code>CREATE TABLE</code> statement.</li>
+<li><code>sqlite_shell.py</code>: A program for running SQL interactively.</li>
+<li><a href="tables.py.html"><code>tables.py</code></a> and <code>tests/</code>: Tests for the questions.</li>
+</ul>
+<h2 id="running-sql">Running SQL</h2>
+<p>From the <em>Terminal</em> menu within VS Code, select <em>New Terminal</em>. To run all of
+the statements in <a href="hw09.sql.html"><code>hw09.sql</code></a> and then type in more statements yourself, run:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python3<span class="w"> </span>sqlite_shell.py<span class="w"> </span>--init<span class="w"> </span>hw09.sql
+</code></pre></div></div>
+<p>Type <code>.quit</code> or press Ctrl-C to exit. After you change <a href="hw09.sql.html"><code>hw09.sql</code></a>, exit and run
+the command again to see the result. <a href="../../labs/lab12/#running-sql">Lab 12</a> has
+more details.</p>
+<h2 id="test-your-code">Test Your Code</h2>
+<p>Run one question's tests by naming it after <code>-k</code>, or run them all with
+<code>--score</code>:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-k<span class="w"> </span>by_parent_height<span class="w">    </span><span class="c1"># just this question</span>
+python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>--score<span class="w">                </span><span class="c1"># every question, with your score</span>
+</code></pre></div></div>
+<p><strong>Getting Started Videos:</strong></p>
+<p>If you feel stuck, <a href="https://www.youtube.com/playlist?list=PLS4FxLQRtghg">these videos</a> may provide some helpful direction for tackling the coding problems on this assignment.</p>
+<blockquote><p>To see these videos, you should be logged into your berkeley.edu email.</p></blockquote>
+<h1 id="required-questions">Required Questions</h1>
+<h2 id="dog-data">Dog Data</h2>
+<p>In each question below, you will define a new table based on the following
+tables about dogs, which appear at the top of <a href="hw09.sql.html"><code>hw09.sql</code></a>.</p>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">parents</span><span class="w"> </span><span class="p">(</span><span class="n">parent</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span><span class="w"> </span><span class="n">child</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">);</span>
+
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">parents</span><span class="w"> </span><span class="k">VALUES</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;ace&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;bella&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;ace&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;charlie&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;daisy&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;hank&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;finn&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;ace&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;finn&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;daisy&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;finn&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;ginger&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;ellie&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;finn&quot;</span><span class="p">);</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">dogs</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span><span class="w"> </span><span class="n">fur</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="w"> </span><span class="nb">INTEGER</span><span class="p">);</span>
+
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">dogs</span><span class="w"> </span><span class="k">VALUES</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;ace&quot;</span><span class="p">,</span><span class="w">     </span><span class="ss">&quot;long&quot;</span><span class="p">,</span><span class="w">  </span><span class="mi">26</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;bella&quot;</span><span class="p">,</span><span class="w">   </span><span class="ss">&quot;short&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">52</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;charlie&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;long&quot;</span><span class="p">,</span><span class="w">  </span><span class="mi">47</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;daisy&quot;</span><span class="p">,</span><span class="w">   </span><span class="ss">&quot;long&quot;</span><span class="p">,</span><span class="w">  </span><span class="mi">46</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;ellie&quot;</span><span class="p">,</span><span class="w">   </span><span class="ss">&quot;short&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">35</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;finn&quot;</span><span class="p">,</span><span class="w">    </span><span class="ss">&quot;curly&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;ginger&quot;</span><span class="p">,</span><span class="w">  </span><span class="ss">&quot;short&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">28</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;hank&quot;</span><span class="p">,</span><span class="w">    </span><span class="ss">&quot;curly&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">31</span><span class="p">);</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">sizes</span><span class="w"> </span><span class="p">(</span><span class="k">size</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span><span class="w"> </span><span class="k">min</span><span class="w"> </span><span class="nb">INTEGER</span><span class="p">,</span><span class="w"> </span><span class="k">max</span><span class="w"> </span><span class="nb">INTEGER</span><span class="p">);</span>
+
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">sizes</span><span class="w"> </span><span class="k">VALUES</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;toy&quot;</span><span class="p">,</span><span class="w">      </span><span class="mi">24</span><span class="p">,</span><span class="w"> </span><span class="mi">28</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;mini&quot;</span><span class="p">,</span><span class="w">     </span><span class="mi">28</span><span class="p">,</span><span class="w"> </span><span class="mi">35</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;medium&quot;</span><span class="p">,</span><span class="w">   </span><span class="mi">35</span><span class="p">,</span><span class="w"> </span><span class="mi">45</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;standard&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">45</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">);</span>
+</code></pre></div></div>
+<p>The <code>parents</code> table contains one row for each parent-child relationship; for
+example, the first row describes that the dog <code>&quot;ace&quot;</code> is the parent of the dog
+<code>&quot;bella&quot;</code>. The <code>dogs</code> table contains the name, fur type, and height for each
+dog. The <code>sizes</code> table has one row for each classification of dog. A dog
+matches a particular classification if its height is greater than <code>min</code> and
+less than or equal to <code>max</code>.</p>
+<p>Your queries should still perform correctly <em>even if the values in these tables
+change</em>. For example, if you are asked to list all dogs with a name that starts
+with <code>h</code>, you should write:</p>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">dogs</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="ss">&quot;h%&quot;</span><span class="p">;</span>
+</code></pre></div></div>
+<p>The <code>%</code> sign matches any number of characters, and patterns in <code>sqlite</code> are
+case insensitive, so the pattern <code>&quot;h%&quot;</code> matches all strings that begin with <code>h</code>
+or <code>H</code>. This query would still be correct if a row was added with the name
+<code>harry</code>. Contrastingly, writing a query like <code>SELECT &quot;hank&quot;;</code> would not, and
+only works for the example input.</p>
+<h2 id="q1-by-parent-height">Q1: By Parent Height</h2>
+<p>Create a table <code>by_parent_height</code> that has a column of the names of all dogs
+that have a <code>parent</code>, ordered by the height of the parent dog from tallest
+parent to shortest parent.</p>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Q1: All dogs with parents ordered by decreasing height of their parent</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">by_parent_height</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="ss">&quot;REPLACE THIS LINE WITH YOUR SOLUTION&quot;</span><span class="p">;</span>
+</code></pre></div></div>
+<p>For example, <code>finn</code> has a parent <code>ellie</code> with height 35, and so should appear
+before <code>ginger</code> who has a parent <code>finn</code> with height 32. The names of dogs with
+parents of the same height should appear together in any order. For example,
+<code>bella</code> and <code>charlie</code> should both appear at the end, but either one can come
+before the other.</p>
+<p>For our example tables, the <code>by_parent_height</code> table should look like this:</p>
+<table>
+<thead>
+<tr>
+<th>child</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hank</td>
+</tr>
+<tr>
+<td>finn</td>
+</tr>
+<tr>
+<td>ace</td>
+</tr>
+<tr>
+<td>daisy</td>
+</tr>
+<tr>
+<td>ginger</td>
+</tr>
+<tr>
+<td>bella</td>
+</tr>
+<tr>
+<td>charlie</td>
+</tr>
+</tbody>
+</table>
+<div class="pytest-command" data-command="python3 -m pytest -k by_parent_height"><pre><code>python3 -m pytest -k by_parent_height</code></pre></div>
+<h2 id="q2-size-of-dogs">Q2: Size of Dogs</h2>
+<p>The Fédération Cynologique Internationale classifies a standard poodle as over
+45 cm and up to 60 cm. The <code>sizes</code> table describes this and other such
+classifications, where a dog must be over the <code>min</code> and less than or equal to
+the <code>max</code> in <code>height</code> to qualify as <code>size</code>.</p>
+<p>Create a <code>size_of_dogs</code> table with two columns, one for each dog's <code>name</code> and
+another for its <code>size</code>.</p>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Q2: The size of each dog</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">size_of_dogs</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="ss">&quot;REPLACE THIS LINE WITH YOUR SOLUTION&quot;</span><span class="p">;</span>
+</code></pre></div></div>
+<p>The <code>size_of_dogs</code> table should look like this:</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ace</td>
+<td>toy</td>
+</tr>
+<tr>
+<td>bella</td>
+<td>standard</td>
+</tr>
+<tr>
+<td>charlie</td>
+<td>standard</td>
+</tr>
+<tr>
+<td>daisy</td>
+<td>standard</td>
+</tr>
+<tr>
+<td>ellie</td>
+<td>mini</td>
+</tr>
+<tr>
+<td>finn</td>
+<td>mini</td>
+</tr>
+<tr>
+<td>ginger</td>
+<td>toy</td>
+</tr>
+<tr>
+<td>hank</td>
+<td>mini</td>
+</tr>
+</tbody>
+</table>
+<div class="pytest-command" data-command="python3 -m pytest -k size_of_dogs"><pre><code>python3 -m pytest -k size_of_dogs</code></pre></div>
+<h2 id="q3-sentences">Q3: Sentences</h2>
+<p>Siblings are pairs of dogs that have the same parent. Create a table that
+contains a row for each pair of siblings that have the same size
+classification, with a single column that contains a sentence describing the
+siblings by their size.</p>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Q3: [Optional] Filling out this helper table is recommended</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">siblings</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="ss">&quot;REPLACE THIS LINE WITH YOUR SOLUTION&quot;</span><span class="p">;</span>
+
+<span class="c1">-- Q3: Sentences about siblings that are the same size</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">sentences</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="ss">&quot;REPLACE THIS LINE WITH YOUR SOLUTION&quot;</span><span class="p">;</span>
+</code></pre></div></div>
+<p>Each sibling pair should appear only once in the output, and siblings should be
+listed in alphabetical order (e.g. <code>&quot;bella and charlie...&quot;</code> instead of
+<code>&quot;charlie and bella...&quot;</code>), as follows:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sqlite&gt; SELECT * FROM sentences;
+The two siblings, bella and charlie, have the same size: standard
+The two siblings, ace and ginger, have the same size: toy
+</code></pre></div></div>
+<details class="hint"><summary>Hints</summary><div>
+<ul>
+<li>First, create a helper table containing the names of each pair of siblings.
+This will make comparing the sizes of siblings when constructing the main
+table easier. Make sure to not pair a child with themselves and do not
+include duplicate pairs.</li>
+<li>If you join a table with itself, use <code>AS</code> within the <code>FROM</code> clause to give
+each table an alias.</li>
+<li>In order to concatenate two strings into one, use the <code>||</code> operator, e.g.
+<code>SELECT &quot;hello&quot; || &quot;world&quot;;</code> will return <code>helloworld</code>.</li>
+</ul>
+</div></details>
+<div class="pytest-command" data-command="python3 -m pytest -k sentences"><pre><code>python3 -m pytest -k sentences</code></pre></div>
+<h2 id="q4-low-variance">Q4: Low Variance</h2>
+<p>We want to create a table that contains the <em>height range</em> (defined as the
+difference between maximum and minimum <code>height</code>) of all dogs that share a <code>fur</code>
+type. However, we'll only consider <code>fur</code> types where each dog with that <code>fur</code>
+type is within 30% of the average <code>height</code> of all dogs with that <code>fur</code> type; we
+call this the <em>low variance</em> criterion.</p>
+<p>For example, if the average <code>height</code> for short-haired dogs is 10, then in order
+to be included in our output, all dogs with short hair must have a <code>height</code> of
+at most 13 and at least 7 (<em>inclusive</em>).</p>
+<details class="hint"><summary>Hints</summary><div>
+<ul>
+<li><code>MIN</code>, <code>MAX</code>, and <code>AVG</code> will be useful here.</li>
+<li>You may want to first find the average height and make sure that:
+<ul>
+<li>There are no heights smaller than 0.7 (i.e. 70%) of the average.</li>
+<li>There are no heights greater than 1.3 (i.e. 130%) of the average.</li>
+</ul>
+</li>
+</ul>
+</div></details>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Q4: Height range for each fur type where all of the heights differ by no more than 30% from the average height</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">low_variance</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="ss">&quot;REPLACE THIS LINE WITH YOUR SOLUTION&quot;</span><span class="p">;</span>
+</code></pre></div></div>
+<p>Your output should have two columns, in this order: the <code>fur</code> type and the
+<code>height_range</code> for the <code>fur</code> types that meet this criteria. For the example
+tables, it should look like this:</p>
+<table>
+<thead>
+<tr>
+<th>fur</th>
+<th>height_range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>curly</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<details class="hint"><summary>Explanation</summary><div>
+<p>The average height of long-haired dogs is 39.7, so the low variance criterion
+requires the height of each long-haired dog to be between 27.8 and 51.6.
+However, <code>ace</code> is a long-haired dog with height 26, which is outside this
+range. For short-haired dogs, <code>bella</code> falls outside the valid range (check!).
+Thus, neither short nor long haired dogs are included in the output. There are
+two curly haired dogs: <code>finn</code> with height 32 and <code>hank</code> with height 31. This
+gives a height range of 1.</p>
+</div></details>
+<div class="pytest-command" data-command="python3 -m pytest -k low_variance"><pre><code>python3 -m pytest -k low_variance</code></pre></div>
+<h2 id="submit">Submit</h2>
+<p>Run <strong>Provenance: Prepare Submission Bundle</strong> from
+the VS Code command palette to create your submission zip, and upload that zip
+<strong>to Gradescope</strong>. For a refresher on how to do this, refer to
+<a href="../../labs/lab00/#task-c-submit-the-assignment">Lab 00</a>.</p>
+<h2 id="exam-practice">Exam Practice</h2>
+<p>The following are some SQL exam problems from previous semesters that you may
+find useful as additional exam practice.</p>
+<ol>
+<li><a href="https://inst.eecs.berkeley.edu/~cs61a/sp21/exam/fa19/final/61a-fa19-final.pdf#page=11">Fall 2019 Final, Question 10: Big Game</a></li>
+<li><a href="https://site.cs61a.org/exam/su19/final/61a-su19-final.pdf#page=11">Summer 2019 Final, Question 8: The Big SQL</a></li>
+<li><a href="https://inst.eecs.berkeley.edu/~cs61a/fa18/assets/pdfs/61a-fa18-final.pdf#page=9">Fall 2018 Final, Question 7: SQL of Course</a></li>
+</ol>
+{% endraw %}
