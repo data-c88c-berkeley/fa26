@@ -1,0 +1,354 @@
+---
+title: "Discussion 12: SQL"
+layout: assignment
+nav_exclude: true
+excerpt_separator: ""
+---
+
+{% raw %}
+<header class="assignment-header"><h1>Discussion 12: SQL<a class="print-button" href="print.html" title="Printable version" aria-label="Printable version">🖨️</a></h1></header>
+<h2 id="attendance">Attendance</h2>
+<p>Your TA will come around during discussion to check you in. You can start on
+the worksheet before being checked in; you don't need to wait for your TA to
+get started.</p>
+<p>If you didn't attend for a good reason (such as being sick), fill out this
+form (within 2 weeks of your discussion):
+<a href="https://forms.gle/QsRLAvLnn5xoJgdv9">attendance form</a></p>
+<h2 id="getting-started">Getting Started</h2>
+<p>Everybody say your name, and then your favorite kind of pie or cookie.</p>
+<h2 id="select-statements">Select Statements</h2>
+<p>A <code>SELECT</code> statement describes an output table based on input rows. To write
+one:</p>
+<ol>
+<li>Describe the <strong>input rows</strong> using <code>FROM</code> and <code>WHERE</code> clauses.</li>
+<li>Format and order the <strong>output rows</strong> and columns using <code>SELECT</code> and
+<code>ORDER BY</code> clauses.</li>
+</ol>
+<p><code>SELECT</code> <em>(Step 2)</em> <code>FROM</code> <em>(Step 1)</em> <code>WHERE</code> <em>(Step 1)</em> <code>ORDER BY</code> <em>(Step 2)</em>;</p>
+<p>The <code>WHERE</code> and <code>ORDER BY</code> clauses are optional.</p>
+<p>See <a href="../../labs/lab12/">Lab 12</a> for more descriptions of SQL.</p>
+<h2 id="joins">Joins</h2>
+<p>Step 1 may involve <strong>joining</strong> tables to form input rows that consist of two or
+more rows from existing tables. An explicit join uses <code>JOIN</code> to name the next
+table and <code>ON</code> to describe how its rows relate to the rows already present. For
+example, if <code>titles</code> has columns <code>tconst</code> (a unique ID for each movie), <code>title</code>,
+and <code>year</code>, and <code>ratings</code> has columns <code>tconst</code> and <code>averageRating</code>, then this
+statement lists the rating of each movie. Since both tables have a <code>tconst</code>
+column, a dot specifies which table's column is meant:</p>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span><span class="w"> </span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="n">averageRating</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">titles</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">ratings</span>
+<span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="n">titles</span><span class="p">.</span><span class="n">tconst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ratings</span><span class="p">.</span><span class="n">tconst</span><span class="p">;</span>
+</code></pre></div></div>
+<p>To join a table with itself, give each copy its own name with <code>AS</code>, then use a
+dot to refer to the columns of each copy, such as <code>a.title</code> and <code>b.title</code>. This
+statement lists each pair of movies released in the same year:</p>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">title</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">first</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">title</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">second</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">titles</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">titles</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span>
+<span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="k">year</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="k">year</span>
+<span class="w">  </span><span class="k">WHERE</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">title</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">title</span><span class="p">;</span>
+</code></pre></div></div>
+<h2 id="aggregation">Aggregation</h2>
+<p>Between describing the input rows and formatting the output rows, a <code>SELECT</code>
+statement can <strong>group</strong> the input rows using <code>GROUP BY</code> and <code>HAVING</code> clauses:</p>
+<p><code>SELECT</code> <em>(output)</em> <code>FROM</code> <em>(input)</em> <code>WHERE</code> <em>(input)</em> <code>GROUP BY</code> <em>(groups)</em>
+<code>HAVING</code> <em>(groups)</em> <code>ORDER BY</code> <em>(output)</em>;</p>
+<p>An aggregate function such as <code>COUNT</code>, <code>SUM</code>, <code>MAX</code>, <code>MIN</code>, or <code>AVG</code> combines
+the values from multiple input rows into one output row. <code>GROUP BY</code> collects
+the input rows that have the same value for an expression into a group, and
+each group becomes one output row. Just as <code>WHERE</code> filters input rows, <code>HAVING</code>
+filters groups. This statement lists each year in which more than 20 of the
+movies in <code>titles</code> were released, along with the number of movies and the
+length of the longest one:</p>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span><span class="w"> </span><span class="k">year</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">),</span><span class="w"> </span><span class="k">MAX</span><span class="p">(</span><span class="n">runtime</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">titles</span>
+<span class="w">  </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">year</span>
+<span class="w">  </span><span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+</code></pre></div></div>
+<p><code>COUNT(*)</code> is the number of rows in a group, while <code>COUNT(DISTINCT x)</code> is the
+number of different values of <code>x</code> among those rows.</p>
+<h2 id="a-final-exam-about-final-exams">A Final Exam About Final Exams</h2>
+<p><em>Adapted from the Spring 2023 final exam.</em></p>
+<p>The <code>finals</code> table has columns <code>hall</code> (strings) and <code>course</code> (strings), and has
+rows for the lecture halls in which a course is holding its final exam.</p>
+<p>The <code>sizes</code> table has columns <code>room</code> (strings) and <code>seats</code> (numbers), and has
+one row per unique room on campus containing the number of seats in that room.
+All lecture halls are rooms.</p>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">finals</span><span class="w"> </span><span class="p">(</span><span class="n">hall</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span><span class="w"> </span><span class="n">course</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">);</span>
+
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">finals</span><span class="w"> </span><span class="k">VALUES</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;RSF&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;61A&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Wheeler&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;61A&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Pimentel&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;61A&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Li Ka Shing&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;61A&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Stanley&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;61A&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;RSF&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;61B&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Wheeler&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;61B&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Morgan&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;61B&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Wheeler&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;61C&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Pimentel&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;61C&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Soda 310&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;61C&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Soda 306&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;10&quot;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;RSF&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;70&quot;</span><span class="p">);</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">sizes</span><span class="w"> </span><span class="p">(</span><span class="n">room</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span><span class="w"> </span><span class="n">seats</span><span class="w"> </span><span class="nb">INTEGER</span><span class="p">);</span>
+
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">sizes</span><span class="w"> </span><span class="k">VALUES</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;RSF&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">900</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Wheeler&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">700</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Pimentel&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Li Ka Shing&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">300</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Stanley&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">300</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Morgan&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Soda 306&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">80</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Soda 310&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;Soda 320&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">);</span>
+</code></pre></div></div>
+<h3 id="q1-room-sharing">Q1: Room Sharing</h3>
+<p>Create a <code>sharing</code> table with three columns, <code>hall</code>, <code>first</code>, and <code>second</code>,
+that has a row for <strong>each pair of different courses that use the same hall</strong>
+for their finals. The <code>first</code> course comes before the <code>second</code> course in
+alphabetical order, so each pair appears only once per hall. The rows may
+appear in any order.</p>
+<p>Your query should work correctly for any data that might appear in the
+<code>finals</code> table, but for the example data above the result should be:</p>
+<p><strong><code>sharing</code></strong> table:</p>
+<table>
+<thead>
+<tr>
+<th>hall</th>
+<th>first</th>
+<th>second</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RSF</td>
+<td>61A</td>
+<td>61B</td>
+</tr>
+<tr>
+<td>RSF</td>
+<td>61A</td>
+<td>70</td>
+</tr>
+<tr>
+<td>RSF</td>
+<td>61B</td>
+<td>70</td>
+</tr>
+<tr>
+<td>Wheeler</td>
+<td>61A</td>
+<td>61B</td>
+</tr>
+<tr>
+<td>Wheeler</td>
+<td>61A</td>
+<td>61C</td>
+</tr>
+<tr>
+<td>Wheeler</td>
+<td>61B</td>
+<td>61C</td>
+</tr>
+<tr>
+<td>Pimentel</td>
+<td>61A</td>
+<td>61C</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Discussion Time:</strong> Why does CS 10 not appear in the result? Which join
+condition keeps courses in different halls from being paired? Which condition
+keeps a course from being paired with itself and keeps <code>RSF|61B|61A</code> out of the
+result?</p>
+<div class="code-editor" data-language="sql" data-question="sharing">
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">sharing</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">hall</span><span class="p">,</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">first</span><span class="p">,</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">second</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">finals</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">finals</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">WHERE</span><span class="w"> </span><span class="n">____</span><span class="p">;</span>
+</code></pre></div></div>
+</div>
+<details class="hint"><summary>Hint</summary><div>
+<p>Join <code>finals</code> with itself using an <code>ON</code> clause that keeps pairs in the same
+hall. Then use <code>&lt;</code> to compare the two courses: that rules out pairing a course
+with itself, and it keeps only one of the two orderings of each pair.</p>
+</div></details>
+<div class="discuss-check" data-language="sql" data-question="sharing" data-setup="CREATE TABLE finals (hall TEXT, course TEXT);&#10;&#10;INSERT INTO finals VALUES&#10;  (&quot;RSF&quot;, &quot;61A&quot;),&#10;  (&quot;Wheeler&quot;, &quot;61A&quot;),&#10;  (&quot;Pimentel&quot;, &quot;61A&quot;),&#10;  (&quot;Li Ka Shing&quot;, &quot;61A&quot;),&#10;  (&quot;Stanley&quot;, &quot;61A&quot;),&#10;  (&quot;RSF&quot;, &quot;61B&quot;),&#10;  (&quot;Wheeler&quot;, &quot;61B&quot;),&#10;  (&quot;Morgan&quot;, &quot;61B&quot;),&#10;  (&quot;Wheeler&quot;, &quot;61C&quot;),&#10;  (&quot;Pimentel&quot;, &quot;61C&quot;),&#10;  (&quot;Soda 310&quot;, &quot;61C&quot;),&#10;  (&quot;Soda 306&quot;, &quot;10&quot;),&#10;  (&quot;RSF&quot;, &quot;70&quot;);&#10;&#10;CREATE TABLE sizes (room TEXT, seats INTEGER);&#10;&#10;INSERT INTO sizes VALUES&#10;  (&quot;RSF&quot;, 900),&#10;  (&quot;Wheeler&quot;, 700),&#10;  (&quot;Pimentel&quot;, 500),&#10;  (&quot;Li Ka Shing&quot;, 300),&#10;  (&quot;Stanley&quot;, 300),&#10;  (&quot;Morgan&quot;, 100),&#10;  (&quot;Soda 306&quot;, 80),&#10;  (&quot;Soda 310&quot;, 40),&#10;  (&quot;Soda 320&quot;, 30);" data-expected="{&quot;table&quot;: &quot;sharing&quot;, &quot;columns&quot;: [&quot;hall&quot;, &quot;first&quot;, &quot;second&quot;], &quot;groups&quot;: [[[&quot;RSF&quot;, &quot;61A&quot;, &quot;61B&quot;], [&quot;RSF&quot;, &quot;61A&quot;, &quot;70&quot;], [&quot;Wheeler&quot;, &quot;61A&quot;, &quot;61B&quot;], [&quot;Wheeler&quot;, &quot;61A&quot;, &quot;61C&quot;], [&quot;Pimentel&quot;, &quot;61A&quot;, &quot;61C&quot;], [&quot;RSF&quot;, &quot;61B&quot;, &quot;70&quot;], [&quot;Wheeler&quot;, &quot;61B&quot;, &quot;61C&quot;]]]}" data-visualize="false"></div>
+<h3 id="q2-two-rooms">Q2: Two Rooms</h3>
+<p>Create a <code>pairs</code> table with one column, <code>rooms</code>, that has a string describing
+each pair of rooms that together have <strong>at least 1,000 seats</strong>. Each string
+lists the two room names in alphabetical order and then the combined number of
+seats in the two rooms. The rows appear in decreasing order of the total number
+of seats. (Pairs with the same total may appear in any order.)</p>
+<p>Your query should work correctly for any data that might appear in the <code>sizes</code>
+table, but for the example data above the result should be:</p>
+<p><strong><code>pairs</code></strong> table:</p>
+<table>
+<thead>
+<tr>
+<th>rooms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RSF and Wheeler together have 1600 seats</td>
+</tr>
+<tr>
+<td>Pimentel and RSF together have 1400 seats</td>
+</tr>
+<tr>
+<td>Li Ka Shing and RSF together have 1200 seats</td>
+</tr>
+<tr>
+<td>Pimentel and Wheeler together have 1200 seats</td>
+</tr>
+<tr>
+<td>RSF and Stanley together have 1200 seats</td>
+</tr>
+<tr>
+<td>Li Ka Shing and Wheeler together have 1000 seats</td>
+</tr>
+<tr>
+<td>Morgan and RSF together have 1000 seats</td>
+</tr>
+<tr>
+<td>Stanley and Wheeler together have 1000 seats</td>
+</tr>
+</tbody>
+</table>
+<p>When adding numbers and including the result in a string, put parentheses
+around the arithmetic: <code>&quot;one plus two is &quot; || (1 + 2)</code>.</p>
+<div class="code-editor" data-language="sql" data-question="two_rooms">
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">pairs</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="ss">&quot; and &quot;</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="ss">&quot; together have &quot;</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="ss">&quot; seats&quot;</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rooms</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">sizes</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">sizes</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">WHERE</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</code></pre></div></div>
+</div>
+<details class="hint"><summary>Hint</summary><div>
+<p>Join <code>sizes</code> with itself using <code>FROM sizes AS a JOIN sizes AS b ON a.room &lt; b.room</code> so that each row describes a pair of different rooms, with the names in
+alphabetical order. The total number of seats is <code>a.seats + b.seats</code>, which you
+can use in both the <code>WHERE</code> and <code>ORDER BY</code> clauses.</p>
+</div></details>
+<div class="discuss-check" data-language="sql" data-question="two_rooms" data-setup="CREATE TABLE finals (hall TEXT, course TEXT);&#10;&#10;INSERT INTO finals VALUES&#10;  (&quot;RSF&quot;, &quot;61A&quot;),&#10;  (&quot;Wheeler&quot;, &quot;61A&quot;),&#10;  (&quot;Pimentel&quot;, &quot;61A&quot;),&#10;  (&quot;Li Ka Shing&quot;, &quot;61A&quot;),&#10;  (&quot;Stanley&quot;, &quot;61A&quot;),&#10;  (&quot;RSF&quot;, &quot;61B&quot;),&#10;  (&quot;Wheeler&quot;, &quot;61B&quot;),&#10;  (&quot;Morgan&quot;, &quot;61B&quot;),&#10;  (&quot;Wheeler&quot;, &quot;61C&quot;),&#10;  (&quot;Pimentel&quot;, &quot;61C&quot;),&#10;  (&quot;Soda 310&quot;, &quot;61C&quot;),&#10;  (&quot;Soda 306&quot;, &quot;10&quot;),&#10;  (&quot;RSF&quot;, &quot;70&quot;);&#10;&#10;CREATE TABLE sizes (room TEXT, seats INTEGER);&#10;&#10;INSERT INTO sizes VALUES&#10;  (&quot;RSF&quot;, 900),&#10;  (&quot;Wheeler&quot;, 700),&#10;  (&quot;Pimentel&quot;, 500),&#10;  (&quot;Li Ka Shing&quot;, 300),&#10;  (&quot;Stanley&quot;, 300),&#10;  (&quot;Morgan&quot;, 100),&#10;  (&quot;Soda 306&quot;, 80),&#10;  (&quot;Soda 310&quot;, 40),&#10;  (&quot;Soda 320&quot;, 30);" data-expected="{&quot;table&quot;: &quot;pairs&quot;, &quot;columns&quot;: [&quot;rooms&quot;], &quot;groups&quot;: [[[&quot;RSF and Wheeler together have 1600 seats&quot;]], [[&quot;Pimentel and RSF together have 1400 seats&quot;]], [[&quot;RSF and Stanley together have 1200 seats&quot;], [&quot;Pimentel and Wheeler together have 1200 seats&quot;], [&quot;Li Ka Shing and RSF together have 1200 seats&quot;]], [[&quot;Li Ka Shing and Wheeler together have 1000 seats&quot;], [&quot;Stanley and Wheeler together have 1000 seats&quot;], [&quot;Morgan and RSF together have 1000 seats&quot;]]]}" data-visualize="false"></div>
+<h3 id="q3-total-seats">Q3: Total Seats</h3>
+<p>Create a <code>seats</code> table with two columns, <code>course</code> (strings) and <code>total</code>
+(numbers), that has a row for <strong>each course that uses at least two rooms</strong> for
+its final. Each row contains the name of the course and the total number of
+seats in final rooms for that course. The rows may appear in any order.</p>
+<p>Your query should work correctly for any data that might appear in the <code>finals</code>
+and <code>sizes</code> tables, but for the example data above the result should be:</p>
+<p><strong><code>seats</code></strong> table:</p>
+<table>
+<thead>
+<tr>
+<th>course</th>
+<th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>61A</td>
+<td>2700</td>
+</tr>
+<tr>
+<td>61B</td>
+<td>1700</td>
+</tr>
+<tr>
+<td>61C</td>
+<td>1240</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Discussion Time:</strong> Why don't CS 10 and CS 70 appear in the result? Which
+clause leaves them out?</p>
+<div class="code-editor" data-language="sql" data-question="seats">
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">seats</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">course</span><span class="p">,</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">total</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">finals</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">sizes</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">HAVING</span><span class="w"> </span><span class="n">____</span><span class="p">;</span>
+</code></pre></div></div>
+</div>
+<details class="hint"><summary>Hint: Input Rows</summary><div>
+<p>Join the <code>finals</code> and <code>sizes</code> tables, using <code>ON</code> so that each joined row has
+the same <code>hall</code> (from <code>finals</code>) and <code>room</code> (from <code>sizes</code>).</p>
+</div></details>
+<details class="hint"><summary>Hint: Groups</summary><div>
+<p>Since the output has one row per course, but the same course appears in
+multiple rows of the <code>finals</code> table, group by <code>course</code>.</p>
+<p><code>COUNT(*)</code> evaluates to the number of input rows in a group, which in this case
+will be the number of rooms used by a course.</p>
+</div></details>
+<details class="hint"><summary>Hint: Output Rows</summary><div>
+<p>The expression <code>SUM(seats)</code> evaluates to the sum of the <code>seats</code> values (from
+the <code>sizes</code> table) for a group. If there is one group per course, then this
+will be the sum of seats in all lecture halls used for that course.</p>
+</div></details>
+<div class="discuss-check" data-language="sql" data-question="seats" data-setup="CREATE TABLE finals (hall TEXT, course TEXT);&#10;&#10;INSERT INTO finals VALUES&#10;  (&quot;RSF&quot;, &quot;61A&quot;),&#10;  (&quot;Wheeler&quot;, &quot;61A&quot;),&#10;  (&quot;Pimentel&quot;, &quot;61A&quot;),&#10;  (&quot;Li Ka Shing&quot;, &quot;61A&quot;),&#10;  (&quot;Stanley&quot;, &quot;61A&quot;),&#10;  (&quot;RSF&quot;, &quot;61B&quot;),&#10;  (&quot;Wheeler&quot;, &quot;61B&quot;),&#10;  (&quot;Morgan&quot;, &quot;61B&quot;),&#10;  (&quot;Wheeler&quot;, &quot;61C&quot;),&#10;  (&quot;Pimentel&quot;, &quot;61C&quot;),&#10;  (&quot;Soda 310&quot;, &quot;61C&quot;),&#10;  (&quot;Soda 306&quot;, &quot;10&quot;),&#10;  (&quot;RSF&quot;, &quot;70&quot;);&#10;&#10;CREATE TABLE sizes (room TEXT, seats INTEGER);&#10;&#10;INSERT INTO sizes VALUES&#10;  (&quot;RSF&quot;, 900),&#10;  (&quot;Wheeler&quot;, 700),&#10;  (&quot;Pimentel&quot;, 500),&#10;  (&quot;Li Ka Shing&quot;, 300),&#10;  (&quot;Stanley&quot;, 300),&#10;  (&quot;Morgan&quot;, 100),&#10;  (&quot;Soda 306&quot;, 80),&#10;  (&quot;Soda 310&quot;, 40),&#10;  (&quot;Soda 320&quot;, 30);" data-expected="{&quot;table&quot;: &quot;seats&quot;, &quot;columns&quot;: [&quot;course&quot;, &quot;total&quot;], &quot;groups&quot;: [[[&quot;61A&quot;, 2700], [&quot;61B&quot;, 1700], [&quot;61C&quot;, 1240]]]}" data-visualize="false"></div>
+<h3 id="q4-shared-rooms">Q4: Shared Rooms</h3>
+<p>Create a <code>shared</code> table with two columns, <code>course</code> (strings) and <code>shared</code>
+(numbers), that has a row for <strong>each course using at least one room that is
+also used by another course</strong>. Each row contains the name of the course and
+the number of its rooms that are also used by another course. The rows may
+appear in any order.</p>
+<p>Your query should work correctly for any data that might appear in the <code>finals</code>
+table, but for the example data above the result should be:</p>
+<p><strong><code>shared</code></strong> table:</p>
+<table>
+<thead>
+<tr>
+<th>course</th>
+<th>shared</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>61A</td>
+<td>3</td>
+</tr>
+<tr>
+<td>61B</td>
+<td>2</td>
+</tr>
+<tr>
+<td>61C</td>
+<td>2</td>
+</tr>
+<tr>
+<td>70</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Discussion Time:</strong> Which are the two halls for 61B that are shared? Why does
+RSF count only once for 61A, even though two other courses use it?</p>
+<div class="code-editor" data-language="sql" data-question="shared">
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">shared</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">course</span><span class="p">,</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">shared</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">finals</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">finals</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">WHERE</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">____</span><span class="p">;</span>
+</code></pre></div></div>
+</div>
+<details class="hint"><summary>Hint: Input Rows</summary><div>
+<p>Join <code>finals</code> with itself, using <code>ON</code> and <code>WHERE</code> so that each joined row
+describes two different courses that use the same hall. Room Sharing built
+similar rows, but it used <code>&lt;</code> to keep only one of the two orderings of each
+pair, so a course would be left out whenever it comes second alphabetically.
+Here, use <code>!=</code> so that each course appears in the first <code>course</code> column of
+every pair it belongs to.</p>
+</div></details>
+<details class="hint"><summary>Hint: Groups</summary><div>
+<p>Group by the first <code>course</code> column to make one group (and one output row) per
+course. A <code>HAVING</code> clause is not needed if the <code>WHERE</code> clause has already
+limited the input rows to those with two different courses using the same hall.</p>
+</div></details>
+<details class="hint"><summary>Hint: Output Rows</summary><div>
+<p>Count the number of different <code>hall</code> values for a course with
+<code>COUNT(DISTINCT ____)</code>. <code>DISTINCT</code> is needed so that a hall used by more than
+two courses is not counted more than once.</p>
+</div></details>
+<div class="discuss-check" data-language="sql" data-question="shared" data-setup="CREATE TABLE finals (hall TEXT, course TEXT);&#10;&#10;INSERT INTO finals VALUES&#10;  (&quot;RSF&quot;, &quot;61A&quot;),&#10;  (&quot;Wheeler&quot;, &quot;61A&quot;),&#10;  (&quot;Pimentel&quot;, &quot;61A&quot;),&#10;  (&quot;Li Ka Shing&quot;, &quot;61A&quot;),&#10;  (&quot;Stanley&quot;, &quot;61A&quot;),&#10;  (&quot;RSF&quot;, &quot;61B&quot;),&#10;  (&quot;Wheeler&quot;, &quot;61B&quot;),&#10;  (&quot;Morgan&quot;, &quot;61B&quot;),&#10;  (&quot;Wheeler&quot;, &quot;61C&quot;),&#10;  (&quot;Pimentel&quot;, &quot;61C&quot;),&#10;  (&quot;Soda 310&quot;, &quot;61C&quot;),&#10;  (&quot;Soda 306&quot;, &quot;10&quot;),&#10;  (&quot;RSF&quot;, &quot;70&quot;);&#10;&#10;CREATE TABLE sizes (room TEXT, seats INTEGER);&#10;&#10;INSERT INTO sizes VALUES&#10;  (&quot;RSF&quot;, 900),&#10;  (&quot;Wheeler&quot;, 700),&#10;  (&quot;Pimentel&quot;, 500),&#10;  (&quot;Li Ka Shing&quot;, 300),&#10;  (&quot;Stanley&quot;, 300),&#10;  (&quot;Morgan&quot;, 100),&#10;  (&quot;Soda 306&quot;, 80),&#10;  (&quot;Soda 310&quot;, 40),&#10;  (&quot;Soda 320&quot;, 30);" data-expected="{&quot;table&quot;: &quot;shared&quot;, &quot;columns&quot;: [&quot;course&quot;, &quot;shared&quot;], &quot;groups&quot;: [[[&quot;61A&quot;, 3], [&quot;61B&quot;, 2], [&quot;61C&quot;, 2], [&quot;70&quot;, 1]]]}" data-visualize="false"></div>
+{% endraw %}

@@ -40,4 +40,5 @@ discussions:
 - skip: true
 - skip: true
 - skip: true
-- title: SQL
+- slug: disc12
+  title: SQL
