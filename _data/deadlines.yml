@@ -156,6 +156,12 @@ deadlines:
   label: Homework 8
   title: Iterators
   link: /hw/hw08/
+- when: Fri 12/4
+  day: '2026-12-04'
+  kind: lab
+  label: Lab 12
+  title: SQL
+  link: /labs/lab12/
 - when: Mon 12/7
   day: '2026-12-07'
   kind: hw

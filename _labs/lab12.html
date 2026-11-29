@@ -1,0 +1,462 @@
+---
+title: "Lab 12: SQL"
+layout: assignment
+nav_exclude: true
+excerpt_separator: ""
+due: "Friday 12/04"
+---
+
+{% raw %}
+<header class="assignment-header"><h1>Lab 12: SQL</h1><ul class="assignment-facts"><li><strong>Due:</strong> Friday 12/04 @ 11:59pm</li><li><strong>Points:</strong> 1</li><li><strong>Download:</strong> <a href="lab12.zip">lab12.zip</a></li></ul></header>
+<h1 id="attendance">Attendance</h1>
+<p>You need to submit the lab problems in addition to attending to get credit for lab. Students in mega lab only need to submit the lab problems. Preceptor interviews are highly recommended but <strong>not required</strong> for lab submissions.</p>
+<p>If you are in regular lab, your TA will come around during lab to check you in. If you didn't attend for a good reason (such as being sick), fill out this form (within 2 weeks of your lab): <a href="https://forms.gle/QsRLAvLnn5xoJgdv9">attendance form</a>.</p>
+<p>There are no Preceptor interviews for this lab.</p>
+<h1 id="setup">Setup</h1>
+<p>Download <code>lab12.zip</code> from the link at the top of this page, unzip it, and open
+the <code>lab12</code> folder in VS Code. The folder contains:</p>
+<ul>
+<li><a href="lab12.sql.html"><code>lab12.sql</code></a>: The file you'll edit. Each question asks you to complete one
+<code>CREATE TABLE</code> statement.</li>
+<li><code>movies.sql</code>: The movie data used in every question.</li>
+<li><code>sqlite_shell.py</code>: A program for running SQL interactively.</li>
+<li><a href="tables.py.html"><code>tables.py</code></a> and <code>tests/</code>: Tests for the questions.</li>
+</ul>
+<h2 id="running-sql">Running SQL</h2>
+<p>From the <em>Terminal</em> menu within VS Code, select <em>New Terminal</em>. To run all of
+the statements in <a href="lab12.sql.html"><code>lab12.sql</code></a> and then type in more statements yourself, run:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python3<span class="w"> </span>sqlite_shell.py<span class="w"> </span>--init<span class="w"> </span>lab12.sql
+</code></pre></div></div>
+<p>The <code>sqlite&gt;</code> prompt means it's ready for a statement. Every statement ends with
+a semicolon; if you see <code>...&gt;</code> after pressing enter, you probably forgot one.
+For example, you can see the first three rows of the <code>titles</code> table:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sqlite&gt; SELECT title, year, runtime FROM titles LIMIT 3;
+The Kid|1921|68
+Nosferatu: A Symphony of Horror|1922|94
+The Gold Rush|1925|95
+</code></pre></div></div>
+<p>Type <code>.quit</code> or press Ctrl-C to exit. After you change <a href="lab12.sql.html"><code>lab12.sql</code></a>, exit and
+run the command again to see the result.</p>
+<p>If you've installed SQLite on your computer, you can run <code>sqlite3 --init lab12.sql</code> instead, which works the same way.</p>
+<h2 id="test-your-code">Test Your Code</h2>
+<p>Run one question's tests by naming it after <code>-k</code>, or run them all with
+<code>--score</code>:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-k<span class="w"> </span>newest<span class="w">     </span><span class="c1"># just this question</span>
+python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>--score<span class="w">       </span><span class="c1"># every question, with your score</span>
+</code></pre></div></div>
+<h2 id="sql">SQL</h2>
+<p>A <code>SELECT</code> statement describes an output table based on input rows. To write
+one:</p>
+<ol>
+<li>Describe the <strong>input rows</strong> using <code>FROM</code> and <code>WHERE</code> clauses.</li>
+<li><strong>Group</strong> those rows and determine which groups should appear as output rows
+using <code>GROUP BY</code> and <code>HAVING</code> clauses.</li>
+<li>Format and order the <strong>output rows</strong> and columns using <code>SELECT</code> and
+<code>ORDER BY</code> clauses.</li>
+</ol>
+<p><code>SELECT</code> <em>(Step 3)</em> <code>FROM</code> <em>(Step 1)</em> <code>WHERE</code> <em>(Step 1)</em> <code>GROUP BY</code> <em>(Step 2)</em>
+<code>HAVING</code> <em>(Step 2)</em> <code>ORDER BY</code> <em>(Step 3)</em>;</p>
+<p>The <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, and <code>ORDER BY</code> clauses are optional.</p>
+<p>Consult these drop-downs for a refresher on SQL, joins, and aggregation. It's
+okay to skip directly to the questions and refer back here should you get
+stuck.</p>
+<details class="hint"><summary>SQL</summary><div>
+<p>These examples use a <code>pizzas</code> table with a <code>name</code>, <code>open</code> hour, and <code>close</code>
+hour for each pizza place.</p>
+<ul>
+<li><code>SELECT name, close - open FROM pizzas;</code> has one output row for each row of
+<code>pizzas</code>. The columns after <code>SELECT</code> are expressions that can do arithmetic
+with the values in a row. <code>+</code>, <code>-</code>, and <code>*</code> work as they do in Python. On
+integers, <code>/</code> truncates toward zero (<code>-7 / 2</code> is <code>-3</code>), and <code>%</code> returns the
+corresponding remainder (<code>-7 % 2</code> is <code>-1</code>).</li>
+<li><code>AS</code> names a column: <code>SELECT name, close - open AS hours FROM pizzas;</code></li>
+<li><code>WHERE</code> keeps only the input rows for which a condition is true. Conditions
+compare values with <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>=</code> (equal), and <code>!=</code> (not equal),
+and combine with <code>AND</code>, <code>OR</code>, and <code>NOT</code>. For example, <code>WHERE open &lt; 12 AND close &gt;= 20</code>. The <code>&lt;&gt;</code> comparison is the same as <code>!=</code>.</li>
+<li><code>ORDER BY</code> sorts the output rows by an expression or a column name, from
+smallest to largest, or from largest to smallest when followed by <code>DESC</code>. To
+break ties, list more than one: <code>ORDER BY close DESC, name</code> sorts by
+decreasing <code>close</code>, and rows with the same <code>close</code> by <code>name</code>. Strings sort in
+alphabetical order.</li>
+<li><code>LIMIT n</code> at the end keeps only the first <code>n</code> output rows.</li>
+<li><code>CREATE TABLE opening AS SELECT ...;</code> names the table that a <code>SELECT</code>
+statement describes, so that it can be used later.</li>
+<li><code>--</code> starts a comment, which lasts until the end of the line.</li>
+</ul>
+</div></details>
+<details class="hint"><summary>Joins</summary><div>
+<p>Step 1 may involve <strong>joining</strong> tables to form input rows that consist of two or
+more rows from existing tables, as in <a href="../../discussions/disc12/">Discussion 12</a>.
+An explicit join uses <code>JOIN</code> to name the next table and <code>ON</code> to describe how its
+rows relate to the rows already present. For example, if <code>titles</code> has columns
+<code>tconst</code> (a unique ID for each movie), <code>title</code>, and <code>year</code>, and <code>ratings</code> has
+columns <code>tconst</code> and <code>averageRating</code>, then this statement lists the rating of
+each movie. Since both tables have a <code>tconst</code> column, a dot specifies which
+table's column is meant:</p>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span><span class="w"> </span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="n">averageRating</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">titles</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">ratings</span>
+<span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="n">titles</span><span class="p">.</span><span class="n">tconst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ratings</span><span class="p">.</span><span class="n">tconst</span><span class="p">;</span>
+</code></pre></div></div>
+</div></details>
+<details class="hint"><summary>Aggregation</summary><div>
+<p>Here's an example table about flights:</p>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">flights</span><span class="w"> </span><span class="p">(</span><span class="n">departure</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span><span class="w"> </span><span class="n">arrival</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="nb">INTEGER</span><span class="p">);</span>
+
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">flights</span><span class="w"> </span><span class="k">VALUES</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;SFO&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;LAX&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">97</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;SFO&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;AUH&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">848</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;LAX&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;SLC&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">115</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;SFO&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;PDX&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">192</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;AUH&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;SEA&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">932</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;SLC&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;PDX&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">79</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;SFO&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;LAS&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;SLC&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;LAX&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">117</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;SEA&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;PDX&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;SLC&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;SEA&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;SFO&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;SLC&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">97</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;LAS&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;SLC&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">&quot;LAX&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;PDX&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">89</span><span class="p">);</span>
+</code></pre></div></div>
+<p>An <a href="https://www.sqlite.org/lang_aggfunc.html">aggregate function</a> such as
+<code>COUNT</code>, <code>SUM</code>, <code>MAX</code>, <code>MIN</code>, or <code>AVG</code> combines the values from multiple input
+rows into one output row. Without a <code>GROUP BY</code> clause, all of the input rows
+are combined. <code>COUNT(*)</code> is the number of rows:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sqlite&gt; SELECT COUNT(*) FROM flights;
+13
+</code></pre></div></div>
+<p><code>GROUP BY</code> collects the input rows that have the same value for an expression
+into a group, and each group becomes one output row. This statement makes a
+group for each departure airport and finds the price of the cheapest flight in
+each group:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sqlite&gt; SELECT departure, MIN(price) FROM flights GROUP BY departure;
+AUH|932
+LAS|50
+LAX|89
+SEA|32
+SFO|40
+SLC|42
+</code></pre></div></div>
+<p>Just as <code>WHERE</code> filters input rows, <code>HAVING</code> filters groups. A <code>HAVING</code> clause
+typically uses an aggregate function. These are the airports with at least two
+departures:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sqlite&gt; SELECT departure FROM flights GROUP BY departure HAVING COUNT(*) &gt;= 2;
+LAX
+SFO
+SLC
+</code></pre></div></div>
+</div></details>
+<h1 id="required-questions">Required Questions</h1>
+<h2 id="imdb">IMDb</h2>
+<p>The IMDb 1000 dataset contains the 1000 highest rated popular movies (top 0.2%
+of votes) from the
+<a href="https://developer.imdb.com/non-commercial-datasets/">Internet Movie Database</a>.
+The line <code>.read movies.sql</code> at the top of <a href="lab12.sql.html"><code>lab12.sql</code></a> creates three tables.</p>
+<p>The <code>titles</code> table has a row for each movie:</p>
+<ul>
+<li><code>tconst</code> (text): A unique identifier for the movie (the <code>t</code> is for title)</li>
+<li><code>title</code> (text): The name of the movie</li>
+<li><code>year</code> (integer): The year the movie was made</li>
+<li><code>runtime</code> (integer): How long the movie is, in minutes</li>
+<li><code>genres</code> (text): The movie's genres, separated by commas</li>
+</ul>
+<p>The <code>principals</code> table has a row for each actor in each movie:</p>
+<ul>
+<li><code>tconst</code> (text): The movie</li>
+<li><code>ordering</code> (integer): The actor's billing in the movie; the lead role is 1</li>
+<li><code>nconst</code> (text): A unique identifier for the actor (the <code>n</code> is for name)</li>
+<li><code>character</code> (text): The name of the character the actor played</li>
+</ul>
+<p>The <code>names</code> table has a row for each actor:</p>
+<ul>
+<li><code>nconst</code> (text): A unique identifier for the actor</li>
+<li><code>name</code> (text): The actor's name</li>
+<li><code>birth</code> (integer): The year the actor was born</li>
+<li><code>death</code> (integer): The year the actor died, or <code>NULL</code></li>
+</ul>
+<p>The tables are too large to look at all at once, so it's useful to add <code>LIMIT</code>
+to a query to see just a few of their rows:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sqlite&gt; SELECT title, year, runtime FROM titles LIMIT 3;
+The Kid|1921|68
+Nosferatu: A Symphony of Horror|1922|94
+The Gold Rush|1925|95
+sqlite&gt; SELECT * FROM principals LIMIT 3;
+tt0012349|1|nm0000122|A Tramp
+tt0012349|2|nm0701012|The Woman
+tt0012349|3|nm0001067|The Child
+sqlite&gt; SELECT * FROM names LIMIT 3;
+nm0000002|Lauren Bacall|1924|2014
+nm0000004|John Belushi|1949|1982
+nm0000006|Ingrid Bergman|1915|1982
+</code></pre></div></div>
+<p>The <code>tconst</code> and <code>nconst</code> identifiers are useful for joining rows from
+different tables. For example, to find the characters in a movie, join <code>titles</code>
+and <code>principals</code> on rows with the same <code>tconst</code>.</p>
+<h2 id="q1-newest-movies">Q1: Newest Movies</h2>
+<p>Create a <code>newest</code> table with two columns, the <code>title</code> and <code>year</code> of the 10
+newest movies in the dataset, from newest to oldest. Order movies made in the
+same year alphabetically by title.</p>
+<p>If you'd like, see if you can guess which movies will be in the results.</p>
+<details class="hint"><summary>Hint: Template</summary><div>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">newest</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">____</span><span class="p">,</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">LIMIT</span><span class="w"> </span><span class="n">____</span><span class="p">;</span>
+</code></pre></div></div>
+<ol>
+<li>Use <code>FROM</code> to specify which table to read the data from.</li>
+<li>Use <code>ORDER BY</code> to sort by which movies are the newest, breaking ties by
+title.</li>
+<li>Use <code>LIMIT</code> to select only the 10 newest movies.</li>
+<li>Use <code>SELECT</code> to put the movie title and year in the output.</li>
+</ol>
+</div></details>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">newest</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="ss">&quot;REPLACE THIS LINE WITH YOUR SOLUTION&quot;</span><span class="p">;</span>
+</code></pre></div></div>
+<div class="pytest-command" data-command="python3 -m pytest -k newest"><pre><code>python3 -m pytest -k newest</code></pre></div>
+<h2 id="q2-long-movies-by-decade">Q2: Long Movies by Decade</h2>
+<p>Create a <code>long_decades</code> table that has a row for each decade with the number of
+movies from that decade that are <strong>over 3 hours</strong> (180 minutes) long, with two
+columns:</p>
+<ul>
+<li><code>decade</code> (text): The decade, such as <code>1920s</code></li>
+<li><code>count</code> (integer): The number of movies from that decade that are over 3
+hours long</li>
+</ul>
+<p>The rows may appear in any order. Decades with no movies over 3 hours long
+don't appear.</p>
+<p><strong><code>long_decades</code></strong> table:</p>
+<table>
+<thead>
+<tr>
+<th>decade</th>
+<th>count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1930s</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1950s</td>
+<td>2</td>
+</tr>
+<tr>
+<td>1960s</td>
+<td>2</td>
+</tr>
+<tr>
+<td>1970s</td>
+<td>3</td>
+</tr>
+<tr>
+<td>1980s</td>
+<td>2</td>
+</tr>
+<tr>
+<td>1990s</td>
+<td>7</td>
+</tr>
+<tr>
+<td>2000s</td>
+<td>4</td>
+</tr>
+<tr>
+<td>2010s</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2020s</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<details class="hint"><summary>Hint: Creating the Decade</summary><div>
+<p>On integers, <code>/</code> truncates, so <code>1987 / 10</code> is <code>198</code>. When combining arithmetic
+with a string using <code>||</code>, put parentheses around the arithmetic:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sqlite&gt; SELECT (192 * 10) || &quot;s&quot;;
+1920s
+</code></pre></div></div>
+</div></details>
+<details class="hint"><summary>Hint: Template</summary><div>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">long_decades</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">decade</span><span class="p">,</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">count</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">WHERE</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">____</span><span class="p">;</span>
+</code></pre></div></div>
+<ol>
+<li>Use <code>FROM</code> and <code>WHERE</code> to choose only the movies with a runtime greater than
+180 minutes.</li>
+<li>Use <code>GROUP BY</code> to group together all of the movies from one decade.</li>
+<li>Use <code>SELECT</code> to create a string like <code>1920s</code> for each decade, and to count
+the movies in each decade.</li>
+</ol>
+</div></details>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">long_decades</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="ss">&quot;REPLACE THIS LINE WITH YOUR SOLUTION&quot;</span><span class="p">;</span>
+</code></pre></div></div>
+<div class="pytest-command" data-command="python3 -m pytest -k long_decades"><pre><code>python3 -m pytest -k long_decades</code></pre></div>
+<h2 id="q3-movies-with-dogs">Q3: Movies with Dogs</h2>
+<p>Create a <code>dog_movies</code> table that has one row for each movie character whose name
+includes the word &quot;dog&quot;, with two columns:</p>
+<ul>
+<li><code>title</code> (text): The name of a movie</li>
+<li><code>character</code> (text): The name of the dog character</li>
+</ul>
+<p>A single movie may appear more than once if it has multiple dog characters. The
+rows may appear in any order.</p>
+<p><strong><code>dog_movies</code></strong> table:</p>
+<table>
+<thead>
+<tr>
+<th>title</th>
+<th>character</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>As Good as It Gets</td>
+<td>Supporting Dog</td>
+</tr>
+<tr>
+<td>Back to the Future Part III</td>
+<td>Buford 'Mad Dog' Tannen</td>
+</tr>
+<tr>
+<td>Boyz n the Hood</td>
+<td>Mad Dog</td>
+</tr>
+<tr>
+<td>Everything Everywhere All at Once</td>
+<td>Debbie the Dog Mom</td>
+</tr>
+<tr>
+<td>Ghost Dog: The Way of the Samurai</td>
+<td>Ghost Dog</td>
+</tr>
+<tr>
+<td>The Mitchells vs. the Machines</td>
+<td>Dog Cop</td>
+</tr>
+<tr>
+<td>The Mitchells vs. the Machines</td>
+<td>Talking Dog</td>
+</tr>
+<tr>
+<td>The Raid: Redemption</td>
+<td>Mad Dog</td>
+</tr>
+<tr>
+<td>The Revenant</td>
+<td>Elk Dog</td>
+</tr>
+<tr>
+<td>Toy Story</td>
+<td>Slinky Dog</td>
+</tr>
+<tr>
+<td>Toy Story 2</td>
+<td>Slinky Dog</td>
+</tr>
+</tbody>
+</table>
+<details class="hint"><summary>Hint: Template</summary><div>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">dog_movies</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">____</span><span class="p">,</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">WHERE</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="ss">&quot;%dog%&quot;</span><span class="p">;</span>
+</code></pre></div></div>
+<ol>
+<li>Use <code>FROM</code>, <code>JOIN</code>, and <code>ON</code> to combine the information in the <code>titles</code> and
+<code>principals</code> tables.</li>
+<li>Use <code>WHERE</code> to select only characters that include &quot;dog&quot;. The <code>%</code> sign
+matches any number of characters, and <code>LIKE</code> is case insensitive, so
+<code>&quot;%dog%&quot;</code> also matches <code>Slinky Dog</code>.</li>
+<li>Use <code>SELECT</code> to put the movie title and character in the output.</li>
+</ol>
+</div></details>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">dog_movies</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="ss">&quot;REPLACE THIS LINE WITH YOUR SOLUTION&quot;</span><span class="p">;</span>
+</code></pre></div></div>
+<div class="pytest-command" data-command="python3 -m pytest -k dog_movies"><pre><code>python3 -m pytest -k dog_movies</code></pre></div>
+<h2 id="q4-leads-of-leads">Q4: Leads of Leads</h2>
+<p>Create a <code>leads</code> table that has a row for each actor who has been the lead in
+<strong>more than 10</strong> movies, with two columns:</p>
+<ul>
+<li><code>name</code> (text): The name of an actor</li>
+<li><code>lead_roles</code> (integer): The number of movies in which the actor has been the
+lead</li>
+</ul>
+<p>You can find lead roles by looking in the <code>principals</code> table for rows with
+<code>ordering</code> equal to 1. The rows may appear in any order.</p>
+<p><strong><code>leads</code></strong> table:</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>lead_roles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brad Pitt</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Johnny Depp</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Leonardo DiCaprio</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Robert De Niro</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Tom Cruise</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Tom Hanks</td>
+<td>18</td>
+</tr>
+</tbody>
+</table>
+<details class="hint"><summary>Hint: Template</summary><div>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">leads</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">____</span><span class="p">,</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">lead_roles</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">____</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">WHERE</span><span class="w"> </span><span class="n">____</span>
+<span class="w">  </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">names</span><span class="p">.</span><span class="n">nconst</span>
+<span class="w">  </span><span class="k">HAVING</span><span class="w"> </span><span class="n">____</span><span class="p">;</span>
+</code></pre></div></div>
+<ol>
+<li>Use <code>FROM</code>, <code>JOIN</code>, and <code>ON</code> to combine the information in the <code>principals</code>
+and <code>names</code> tables.</li>
+<li>Use <code>WHERE</code> to select only lead roles.</li>
+<li>Use <code>GROUP BY</code> to create a single group for each person. (Grouping by
+<code>nconst</code> rather than <code>name</code> keeps two different actors with the same name
+apart.)</li>
+<li>Use <code>HAVING</code> to output only people who had more than 10 lead roles.</li>
+<li>Use <code>SELECT</code> to put the person's name and the number of their lead roles in
+the output.</li>
+</ol>
+</div></details>
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">leads</span><span class="w"> </span><span class="k">AS</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="ss">&quot;REPLACE THIS LINE WITH YOUR SOLUTION&quot;</span><span class="p">;</span>
+</code></pre></div></div>
+<div class="pytest-command" data-command="python3 -m pytest -k leads"><pre><code>python3 -m pytest -k leads</code></pre></div>
+<h1 id="submit-assignment">Submit Assignment</h1>
+<p>Submit this assignment by running
+<strong>Provenance: Prepare Submission Bundle</strong> from the VS Code command palette and
+uploading the resulting zip <strong>to Gradescope</strong>. The zip already contains the
+files you've edited.
+<a href="../../labs/lab00/#task-c-submit-the-assignment">Lab 00</a> has detailed
+instructions.</p>
+<p>Your responses to WWPD questions are not submitted, and they do not need to
+be. Lab credit is based on the code writing questions.</p>
+{% endraw %}

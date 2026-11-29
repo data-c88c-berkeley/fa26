@@ -40,4 +40,5 @@ labs:
 - skip: true
 - skip: true
 - skip: true
-- title: SQL (due Fri 12/4)
+- slug: lab12
+  title: SQL (due Fri 12/4)
