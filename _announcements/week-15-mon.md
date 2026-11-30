@@ -2,11 +2,12 @@
 date: 2026-11-30
 ---
 
-- Homework 8 deadline due Mon 11/30.
+- Homework 8 due Mon 11/30.
   - Quiz **this week** on a variant of filter by index; practice quiz available
     on [PrairieLearn](https://us.prairielearn.com/pl/course_instance/230628/assessment/2754745).
-- The final exam is 11:30am-2:30pm Wednesday 12/16
-  - 3pm-4pm Friday 12/4 in UAB 100: Python and SQL bootcamp
+- Homework 9 due Mon 12/7.
+- The final exam is 11:30am-2:30pm Wednesday 12/16.
+  - 3pm-4pm (or perhaps longer) Friday 12/4 in UAB 100: Python and SQL bootcamp
   - 3pm-4pm Monday 12/7 in UAB 100: Final Review I
   - 3pm-4pm Wednesday 12/9 in UAB 100: Final Review II
 
