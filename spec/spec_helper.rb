@@ -47,6 +47,26 @@ Capybara.register_driver :chrome_headless do |app|
   Capybara::Selenium::Driver.new(app, browser: :chrome, options:)
 end
 
+# Capybara 3.40.0's ChromeDriver#reset! clears storage with
+# Storage.clearDataForOrigin(origin: '*'), which Chrome 158+ rejects with
+# "invalid argument: * is not a valid URL", failing every example
+# (teamcapybara/capybara#2865). Clear cookies for all origins and storage for
+# the test server's origin instead. Remove once Capybara ships a fix.
+require 'capybara/selenium/driver'
+
+module ChromeWildcardOriginFix
+  private
+
+  def execute_cdp(cmd, params = {})
+    return super unless cmd == 'Storage.clearDataForOrigin' && params[:origin] == '*'
+
+    super('Network.clearBrowserCookies')
+    server = Capybara.current_session.server
+    super(cmd, params.merge(origin: server.base_url)) if server
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeWildcardOriginFix)
+
 # Change default_driver to :selenium_chrome if you want to actually see the tests running in a browser locally.
 # Should be :chrome_headless in CI though.
 Capybara.default_driver = :chrome_headless
