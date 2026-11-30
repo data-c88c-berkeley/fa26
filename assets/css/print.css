@@ -55,6 +55,13 @@ a {
   color: inherit;
 }
 
+/* A list of links (e.g. "useful pages") needs a little air between items so
+   each link is a 24px touch target (WCAG 2.2 target-size); 1.5 line height
+   alone leaves them at 23px. */
+li + li {
+  margin-top: 0.15em;
+}
+
 img {
   max-width: 100%;
   break-inside: avoid;
