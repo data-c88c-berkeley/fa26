@@ -21,6 +21,10 @@ nav_order: 5
 
 (If you've made a practice app that should be here, let us know!)
 
+## Practice Exams
+
+- Practice Final: [Exam]({{ '/assets/exams/c88c-fa26-practice-final.pdf' | relative_url }}) · [Solutions]({{ '/assets/exams/c88c-fa26-practice-final-sol.pdf' | relative_url }}).  This exam is based on the CS 61A Fall 2025 final, but has been updated to reflect the content taught in Data C88C in Fall 2026.
+
 ## Fall 2026 C88C Exams
 
 - Midterm 2: [Exam]({{ '/assets/exams/c88c-fa26-mt2.pdf' | relative_url }}) · [Solutions]({{ '/assets/exams/c88c-fa26-mt2-sol.pdf' | relative_url }})
