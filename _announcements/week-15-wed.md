@@ -9,4 +9,6 @@ date: 2026-12-02
   - 3pm-4pm (or perhaps longer) Friday 12/4 in UAB 100: Python and SQL bootcamp
   - 3pm-4pm Wednesday 12/9 in UAB 100: Final Review I
   - 3pm-4pm Friday 12/11 in UAB 100: Final Review II
-  - We are creating a practice exam based on the 61A Fall 2025 final.
+  - A practice final based on the 61A Fall 2025 final is available:
+    [Exam]({{ '/assets/exams/c88c-fa26-practice-final.pdf' | relative_url }}) ·
+    [Solutions]({{ '/assets/exams/c88c-fa26-practice-final-sol.pdf' | relative_url }})

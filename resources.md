@@ -23,7 +23,7 @@ nav_order: 5
 
 ## Practice Exams
 
-- Practice Final: [Exam]({{ '/assets/exams/c88c-fa26-practice-final.pdf' | relative_url }}) · [Solutions]({{ '/assets/exams/c88c-fa26-practice-final-sol.pdf' | relative_url }}).  This exam is based on the CS 61A Fall 2025 final, but has been updated to reflect the content taught in Data C88C in Fall 2026.
+- Practice Final: [Exam]({{ '/assets/exams/c88c-fa26-practice-final.pdf' | relative_url }}) · [Solutions]({{ '/assets/exams/c88c-fa26-practice-final-sol.pdf' | relative_url }}).  This exam is based on the CS 61A Fall 2025 final, but has been updated to reflect the content taught in Data C88C in Fall 2026.  The practice final has only one A+ question, and the actual final will have two.
 
 ## Fall 2026 C88C Exams
 
