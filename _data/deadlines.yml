@@ -168,3 +168,9 @@ deadlines:
   label: Homework 9
   title: SQL
   link: /hw/hw09/
+- when: Sun 12/13
+  day: '2026-12-13'
+  kind: hw
+  label: Homework 10
+  title: Finale
+  link: /hw/hw10/

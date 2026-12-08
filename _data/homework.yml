@@ -38,4 +38,5 @@ homework:
 - skip: true
 - slug: hw09
   title: SQL (due Mon 12/7)
-- title: Finale (due Sun 12/13)
+- slug: hw10
+  title: Finale (due Sun 12/13)
